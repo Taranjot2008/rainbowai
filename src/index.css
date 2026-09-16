@@ -1,0 +1,131 @@
+@import 'tailwindcss';
+
+:root {
+  --response-font: "Balsamiq Sans";
+  --alert-font: "Merriweather";
+  --thinking-font: "Fredoka";
+
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #fafafa;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+
+@keyframes rainbow {
+  0%   { color: red; }
+  14%  { color: orange; }
+  28%  { color: yellow; }
+  42%  { color: green; }
+  57%  { color: blue; }
+  71%  { color: indigo; }
+  85%  { color: violet; }
+  100% { color: red; }
+}
+
+.navbar {
+  backdrop-filter: blur(20px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.wiggle-text:nth-of-type(2n) {
+  transform: translateY(-2px);
+}
+
+.color-swatch:hover .color-codes {
+  display: block;
+}
+
+.color-codes:last-child {
+  margin-bottom: 8px;
+}
+
+.color-codes:first-child {
+  margin-top: 8px;
+}
+
+.solid-part {
+
+  /* Make the top twice as long as the bottom */
+  width: 90vw;
+
+  /* Shape: left side slanted, right side straight */
+  clip-path: polygon(
+    0 0,        /* top-left */
+    100% 0,     /* top-right */
+    100% 100%,  /* bottom-right (straight down from 30vw) */
+    24vw 100%      /* bottom-left */
+  );
+}
+
+@layer utilities {
+  .color-codes {
+    @apply text-[16px] text-white font-bold hidden hover:cursor-pointer max-sm:text-sm
+  }
+
+  .mobile-chat {
+    @apply max-sm:w-[90%] max-sm:px-0
+  }
+
+  .content-item {
+    @apply w-full rounded-full hover:bg-white text-white hover:text-black flex items-center justify-center gap-2 py-4
+  }
+
+  .login-animation {
+    @apply w-150 h-150 absolute right-[5%]
+  }
+}
+
+@media (width > 640px) and (width <= 1280px) {
+  .tablet-chat {
+    @apply w-[90%]
+  }
+
+  .response-txt {
+    font-size: 16px;
+  }
+
+  .swatch-div {
+    @apply w-32 h-[80%]
+  }
+
+  .input-container {
+    @apply w-3/4
+  }
+}
+
+@media (max-width: 430px) {
+  .mobile-lottie-title {
+    width: 60px;
+    height: 60px;
+  }
+
+  .solid-part {
+    width: 100vw;
+    height: 38vh;
+    clip-path: none;
+  }
+
+  .login-animation {
+    width: 230px;
+    height: 230px;
+    right: 50%;
+    transform: translateX(50%);
+  }
+}
