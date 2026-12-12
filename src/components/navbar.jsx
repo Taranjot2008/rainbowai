@@ -35,7 +35,6 @@ export default function Navbar() { // activateSidebar, showSidebar
                         {char}
                     </span>
                 ))}
-                <span className="text-gray-600 text-2xl max-sm:text-lg">.ai</span>
             </div>
 
             {/*<div className="user-commands flex items-center justofy-center gap-5">

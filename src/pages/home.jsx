@@ -265,7 +265,7 @@ export default function Home() {
                 loop
               ></dotlottie-wc>
               <p className="title-anim text-5xl text-[#8a8a8a] font-extrabold max-[430px]:text-3xl">
-                RAINBOW.AI
+                RAINBOW
               </p>
             </div>
             <p className="subtitle-anim text-lg text-[#8a8a8a] font-light z-10 absolute bottom-6">Your AI color palette generator✨</p>
