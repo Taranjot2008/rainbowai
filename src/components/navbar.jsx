@@ -1,7 +1,7 @@
 import Rainbowlogo from "../assets/logo.png"
-import { Link } from "react-router-dom"
+// import { Link } from "react-router-dom"
 
-export default function Navbar({ activateSidebar, showSidebar }) {
+export default function Navbar() { // activateSidebar, showSidebar
     const text = "RAINBOW"
 
     const colors = [
@@ -14,20 +14,20 @@ export default function Navbar({ activateSidebar, showSidebar }) {
         "violet"
     ]
 
-    const username = localStorage.getItem("username")
+    // const username = localStorage.getItem("username")
 
-    const logout = () => {
+    /* const logout = () => {
         if (username) {
             localStorage.removeItem("username")
             window.location.reload()
         }
-    }
+    }*/
 
     return (
-        <header className="navbar w-full h-15 flex justify-between items-center px-5 py-4 z-1000 max-sm:p-3">
-            {!showSidebar &&  
+        <header className="navbar w-full h-15 flex justify-center items-center px-5 py-4 z-1000 max-sm:p-3">
+            {/*!showSidebar &&  
             <i onClick={activateSidebar} className="fa-solid fa-bars text-2xl text-black max-sm:text-lg hover:cursor-pointer"></i>
-            }
+            */}
             <div className="rainbow-text font-bold flex items-center">
                 <img src={Rainbowlogo} alt="rainbow_logo" className="w-18 aspect-auto max-sm:w-12" />
                 {text.split("").map((char, i) => (
@@ -38,7 +38,7 @@ export default function Navbar({ activateSidebar, showSidebar }) {
                 <span className="text-gray-600 text-2xl max-sm:text-lg">.ai</span>
             </div>
 
-            <div className="user-commands flex items-center justofy-center gap-5">
+            {/*<div className="user-commands flex items-center justofy-center gap-5">
 
                 {username ? 
                     <button
@@ -55,7 +55,7 @@ export default function Navbar({ activateSidebar, showSidebar }) {
                 }
                 
 
-            </div>
+            </div>*/}
             
             
         </header>
