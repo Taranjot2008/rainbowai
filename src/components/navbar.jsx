@@ -1,5 +1,5 @@
 import Rainbowlogo from "../assets/logo.png"
-// import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 
 export default function Navbar() { // activateSidebar, showSidebar
     const text = "RAINBOW"
@@ -23,8 +23,10 @@ export default function Navbar() { // activateSidebar, showSidebar
         }
     }*/
 
+    const location = useLocation()
+
     return (
-        <header className="navbar w-full h-15 flex justify-center items-center px-5 py-4 z-1000 max-sm:p-3">
+        <header className="navbar w-full h-15 absolute flex items-center justify-center px-5 py-4 z-1000 max-sm:p-3">
             {/*!showSidebar &&  
             <i onClick={activateSidebar} className="fa-solid fa-bars text-2xl text-black max-sm:text-lg hover:cursor-pointer"></i>
             */}
@@ -37,24 +39,27 @@ export default function Navbar() { // activateSidebar, showSidebar
                 ))}
             </div>
 
-            {/*<div className="user-commands flex items-center justofy-center gap-5">
+            {location.pathname === "/userpage" ? 
 
-                {username ? 
-                    <button
-                        onClick = {logout}
-                        className="bg-emerald-500 hover:bg-emerald-600 hover:cursor-pointer text-white font-bold py-2 px-4 rounded">
-                        Log Out
-                    </button>
-                    
-                    :
+            <div className="home-command absolute right-5 flex items-center justify-center gap-5">
 
-                    <Link to="/login">
-                        <i className="fa-solid fa-user text-2xl text-black max-sm:text-lg hover:cursor-pointer"></i>    
-                    </Link>
-                }
+                <Link to="/">
+                    <i className="fa-solid fa-home text-2xl text-black max-sm:text-lg hover:cursor-pointer"></i>    
+                </Link>
                 
 
-            </div>*/}
+            </div>
+
+            : 
+            
+            <div className="user-command absolute right-5 flex items-center justify-center gap-5">
+
+                <Link to="/userpage">
+                    <i className="fa-solid fa-user text-2xl text-black max-sm:text-lg hover:cursor-pointer"></i>    
+                </Link>
+                
+
+            </div>}
             
             
         </header>

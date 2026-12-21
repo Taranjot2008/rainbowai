@@ -4,84 +4,14 @@ import { converter } from "culori"
 
 import Navbar from "../components/navbar";
 import CopiedAlert from "../components/copiedAlert";
+import SaveAlert from "../components/saveAlert";
 import Rainbowlogo from "../assets/logo.png"
 
 import { sendQueryToGemini } from "../gemini";
 import Sidebar from "../components/sidebar";
 
-/*
-Yes, it is a good project, especially for a first or second-year Computer Science student. However, its value depends on how deep you made it.
-
-If it only does:
-User enters a color
-AI returns 4-5 matching colors
-
-Then it's a decent portfolio project, but not particularly unique because many online palette generators already exist.
-
-If it does:
-AI-generated palettes from prompts ("modern fintech website", "cute learning app")
-Accessibility checks (WCAG contrast)
-Palette export to CSS/Tailwind/Figma
-Brand personality analysis
-Real-time UI preview
-Multiple palette variations
-Save/share palettes
-
-Then it becomes a strong project because you're solving a real design problem.
-
-For your resume
-
-The project is valuable because it demonstrates:
-
-API integration (Gemini)
-Front-end development
-Prompt engineering
-UI/UX design
-Color theory application
-Full-stack thinking (if you have a backend)
-
-Employers often care more about these skills than the actual product idea.
-
-Compared to your other projects
-
-Strongest
-
-Diabetes Neural Network
-Machine Learning
-Data Analysis
-Model Evaluation
-
-Very Good 2. AI Creative Assistant + Color Palette Generator
-
-AI integration
-Real-world application
-User-facing product
-
-Good 3. Scientific Calculator
-
-Programming fundamentals
-Mathematical computing
-Less unique
-What would make it stand out?
-
-Add one feature that makes people say "that's cool."
-
-For example:
-
-Upload a logo → generate a complete brand palette.
-Upload a website screenshot → redesign its colors.
-Enter a mood ("trustworthy bank", "playful education app") → generate palettes.
-Generate palettes specifically for accessibility compliance.
-
-The difference between a good project and a memorable project is usually one unique feature.
-
-Honestly, Taranjot, if your AI tool already uses Gemini and has a polished UI, I'd put it above the calculator on your resume and make it one of the first projects recruiters see. The next challenge isn't building more features; it's getting 10-20 real users and showing that people actually use it. That turns it from a student project into a product.
-*/
 
 export default function Home() {
-
-  //constant for having the username
-  const username = localStorage.getItem("username")
 
   //constants for response, input, and state changes
   const [responseArray, setResponseArray] = React.useState([]);
@@ -92,6 +22,8 @@ export default function Home() {
   const [color, setColor] = React.useState(null)
   const [showSidebar, setShowSidebar] = React.useState(false)
   const [isRecording, setIsRecording] = React.useState(false)
+  const [cssCopyColor, setCssCopyColor] = React.useState(false)
+  const [paletteSaved, setPaletteSaved] = React.useState(false)
 
 
   //random thinking texts
@@ -126,6 +58,9 @@ export default function Home() {
   //refs
   const messageEndRef = React.useRef(null)
   const recognitionRef = React.useRef(null)
+
+  //constant for having the username
+  const [username, setUsername] = React.useState(() => sessionStorage.getItem("username"))
 
   const setInputChange = (event) => {
     setFormInput(event.target.value)
@@ -193,6 +128,31 @@ export default function Home() {
     return Number.isFinite(num) ? num.toFixed(digits) : "0".padEnd(digits + 2, "0");
   };
 
+  const generateCSS = (hexCodes) => {
+    return `:root {
+    
+    ${hexCodes.map((hex, index) => ` --color-${index + 1} : ${hex};`)
+  .join("\n")}
+    }`
+  }
+
+  const cssCopy = (hexCodes) => {
+
+    navigator.clipboard.writeText(
+      generateCSS(hexCodes)
+    )
+    .then(() => {
+        setCssCopyColor(true);
+
+        // turn it back off after 1.5 seconds
+        setTimeout(() => {
+          setCssCopyColor(false);
+        }, 2700);
+      })
+      .catch((err) => alert(err));
+
+  }
+
   const activateSidebar = () => {
     setShowSidebar(prev => !prev)
   }
@@ -239,9 +199,35 @@ export default function Home() {
     }
   }
 
+  const handlePaletteSave = (hexCodes) => {
+
+    // Create a new empty array if savedPalettes doesn't exist
+    const savedPalettes = JSON.parse(
+      sessionStorage.getItem("savedPalettes") || "[]"
+    );
+
+    // Add the new palette
+    savedPalettes.push(hexCodes);
+
+    // Create/update the savedPalettes key
+    sessionStorage.setItem(
+      "savedPalettes",
+      JSON.stringify(savedPalettes)
+    );
+
+    setPaletteSaved(true);
+
+    setTimeout(() => {
+      setPaletteSaved(false);
+    }, 2700);
+  }
+
+  
   React.useEffect(() => {
     scrolltoBottom()
-  }, [responseArray])
+
+    setUsername(sessionStorage.getItem("username"))
+  }, [responseArray, username])
 
   return (
     <main className="homepage w-full h-screen flex flex-col items-center relative">
@@ -252,7 +238,8 @@ export default function Home() {
       <Sidebar 
       showSidebar={showSidebar}
       activateSidebar={activateSidebar}/>
-      {copiedColor && <CopiedAlert color={ color } />}
+      {(copiedColor || cssCopyColor) && <CopiedAlert color={ color } />}
+      {paletteSaved && <SaveAlert />}
       <section className={`chat-area w-3/5 h-full flex flex-col gap-4 py-10 ${showTitle && 'justify-center'} flex-1 overflow-y-auto p-4 no-scrollbar mobile-chat tablet-chat`}>
         {showTitle && (
           <div className="animated-title flex flex-col items-center justify-center relative">
@@ -276,7 +263,7 @@ export default function Home() {
         {responseArray.map((res, index) => {
           return (
             <div className={`response-container bg-gray-100 rounded-xl flex flex-col justify-center text-lg
-            gap-2 px-4 py-5 min-w-2xs ${res.role === "user" ? "self-end" : "self-start"} font-(family-name:--response-font)`}
+            gap-2 px-6 py-5 mt-5 min-w-2xs ${res.role === "user" ? "self-end" : "self-start"} font-(family-name:--response-font)`}
             key={index}>
               {res.role === "model" ? 
               <div className="model-response flex items-center gap-1">
@@ -306,7 +293,7 @@ export default function Home() {
               </div>
 
               {res.hexCodes?.length > 0 && (
-                <div className="color-swatch-container flex justify-center items-center mt-2 w-full h-60 max-sm:flex-col max-sm:items-center">
+                <div className="color-swatch-container flex justify-center items-center mt-2 w-full h-60 gap-2 max-sm:flex-col max-sm:items-center">
                   {res.hexCodes.map((hex, i) => {
 
                     const rgb = toRgb(hex)
@@ -321,7 +308,7 @@ export default function Home() {
                     return (
                       <div key={i} className="swatch-div flex w-38 h-full max-sm:w-4/5 max-sm:h-32 max-sm:focus:py-2">
                         <div
-                          className={`color-swatch h-full w-full flex flex-col justify-center items-center gap-3 transition duration-200 max-sm:gap-1.5`}
+                          className={`color-swatch h-full w-full flex flex-col justify-center items-center rounded-lg gap-3 transition duration-200 max-sm:gap-1.5`}
                           style={{ backgroundColor: hex }}
                         >
                           <span className="color-codes"
@@ -340,9 +327,18 @@ export default function Home() {
                       </div>
                     )
                   })}
+
+                 
                 </div>
               )}
 
+              {res.role == "model" &&
+                <div className="export-container flex justify-end align-center gap-4 mx-4 my-4">
+                  <i onClick={() => cssCopy(res.hexCodes)} title="Export to CSS" className="fa-brands fa-css text-gray-300 hover:text-gray-400 transition-all ease-in-out duration-200 hover:cursor-pointer"></i>
+                  <i onClick={() => handlePaletteSave(res.hexCodes)} className="fa-solid fa-bookmark text-gray-300 hover:text-gray-400 transition-all ease-in-out duration-200 hover:cursor-pointer"></i>
+                </div>
+              }
+              
             </div>    
           )
         })}
